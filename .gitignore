@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Generated/derived data — reproducible via src/generate_data.py,
+# src/feature_engineering.py, and Feast's own materialize step.
+# Only data/transactions.csv itself is DVC-tracked (see below); these
+# other files are regenerated from it, not source data.
+data/transactions_v2.csv
+data/features.parquet
+data/registry.db
+data/online_store.db
+
+# Model artifacts — reproducible via src/train_anomaly_model.py
+artifacts/
+
+# PySpark/Java scratch
+spark-warehouse/
+derby.log
+metastore_db/
+
+# Local venv
+.venv/
+venv/
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/

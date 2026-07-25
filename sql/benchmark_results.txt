@@ -1,0 +1,21 @@
+Loaded 10830 rows into transactions table.
+
+=== user_time_range_scan ===
+WITH index      -> uses Seq Scan: False, time: 0.053 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.242 ms
+speedup: 23.4x
+
+=== category_aggregation ===
+WITH index      -> uses Seq Scan: False, time: 0.608 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.227 ms
+speedup: 2.0x
+
+=== recent_activity_scan ===
+WITH index      -> uses Seq Scan: False, time: 0.701 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.126 ms
+speedup: 1.6x
+
+=== Summary ===
+{'query': 'user_time_range_scan', 'time_with_index_ms': 0.053, 'time_without_index_ms': 1.242}
+{'query': 'category_aggregation', 'time_with_index_ms': 0.608, 'time_without_index_ms': 1.227}
+{'query': 'recent_activity_scan', 'time_with_index_ms': 0.701, 'time_without_index_ms': 1.126}

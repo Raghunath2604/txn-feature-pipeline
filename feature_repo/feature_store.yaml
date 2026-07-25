@@ -1,0 +1,24 @@
+# Feast feature store config.
+#
+# Every backend here is local-file-based rather than cloud-hosted
+# (S3/Redshift for offline, Redis/DynamoDB for online) — this dev
+# sandbox has no AWS access (S3 requests return 403 here; see README).
+# Feast's file/sqlite providers implement the exact same
+# get_historical_features / get_online_features APIs a cloud-backed
+# deployment would use, so the offline/online consistency guarantee
+# this project demonstrates isn't weakened by running locally — only
+# the storage backend differs. Swapping to S3 + Redis in production is
+# a config change here, not a code change in src/feast_demo.py.
+
+project: txn_anomaly_detection
+registry: data/registry.db
+provider: local
+
+online_store:
+  type: sqlite
+  path: data/online_store.db
+
+offline_store:
+  type: file
+
+entity_key_serialization_version: 3

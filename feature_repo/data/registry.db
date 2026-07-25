@@ -1,0 +1,81 @@
+
+J
+,
+__dummy"
+__dummy_idJtxn_anomaly_detection
+Ù“ÓÈü‡	Ù“ÓÈü‡	
+c
+D
+user_idA transacting customer."user_idJtxn_anomaly_detection
+Ù“Ó¨³•	¸Ù“Óˆ­Ù¯1"$74167d0f-6945-4cf6-80c7-06d936830078*æÙ“ÓØº²Õ2ß
+£
+transaction_featurestxn_anomaly_detectionuser_id"
+rolling_avg_amount_7d"
+rolling_std_amount_7d"
+rolling_txn_count_7d"
+rolling_avg_amount_30d"
+amount_zscore_7d"
+hours_since_last_txn"
+has_prior_history"
+is_new_merchant_category"
+hour_of_day"
+day_of_week*
+teamfraud-detection2€š:¿event_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_source’¸Ù“Ó ÓĞŸ"¸Ù“Ó ÓĞŸ@b
+user_id’latest7
+Ù“Ó°¿	æÙ“ÓàĞÕ
+æ¿õÑè›ëßßÙ“Ó 0:ò
+Ó
+anomaly_detection_v1txn_anomaly_detection£
+transaction_features
+rolling_avg_amount_7d
+rolling_std_amount_7d
+rolling_txn_count_7d
+rolling_avg_amount_30d
+amount_zscore_7d
+hours_since_last_txn
+has_prior_history
+is_new_merchant_category
+hour_of_day
+day_of_weekBŠevent_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquet¢transaction_features_source’Ù“ÓÀŠªĞ"Ù“ÓÀõZfeatureView
+Ù“Ó¸ÁÔ	Ù“Ó¸ÁÔ	R¤
+¡
+,feast.infra.online_stores.sqlite.SqliteTable"q
+C/home/claude/txn-feature-pipeline/feature_repo/data/online_store.db*txn_anomaly_detection_transaction_featuresbÖevent_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_sourceªtxn_anomaly_detection’Ù“ÓÀŠªĞ"Ù“ÓÀõŠ7
+
+txn_anomaly_detection
+Ù“Ó€ŸµÑÙ“Ó€ŸµÑ’ñ
+
+²
+transaction_featurestxn_anomaly_detection"feature_view*Á
+¢
+transaction_featurestxn_anomaly_detectionuser_id"
+rolling_avg_amount_7d"
+rolling_std_amount_7d"
+rolling_txn_count_7d"
+rolling_avg_amount_30d"
+amount_zscore_7d"
+hours_since_last_txn"
+has_prior_history"
+is_new_merchant_category"
+hour_of_day"
+day_of_week*
+teamfraud-detection2€š:¾event_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_source’Ù“ÓÀŠªĞ"Ù“ÓÀõ@b
+user_id’latest
+Ù“Ó°¿	Ù“Ó°¿	2Ù“Ó°¦Ğ	B$39ac8a65-06de-4eae-931f-c3e709a1ba74
+¹
+transaction_featurestxn_anomaly_detection"feature_view*Å
+£
+transaction_featurestxn_anomaly_detectionuser_id"
+rolling_avg_amount_7d"
+rolling_std_amount_7d"
+rolling_txn_count_7d"
+rolling_avg_amount_30d"
+amount_zscore_7d"
+hours_since_last_txn"
+has_prior_history"
+is_new_merchant_category"
+hour_of_day"
+day_of_week*
+teamfraud-detection2€š:¿event_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_source’¸Ù“Ó ÓĞŸ"¸Ù“Ó ÓĞŸ@b
+user_id’latest
+Ù“Ó°¿	¸Ù“ÓÀ—è¯ 2¸Ù“Ó ¨Ò±B$a4f7616c-af4a-4957-b73a-905b5de5d9de
