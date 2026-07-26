@@ -12,6 +12,11 @@ data/features.parquet
 data/registry.db
 data/online_store.db
 
+# Feast-generated state — reproducible via `feast apply` +
+# `feast materialize` (see README), not source.
+feature_repo/data/registry.db
+feature_repo/data/online_store.db
+
 # Model artifacts — reproducible via src/train_anomaly_model.py
 artifacts/
 
