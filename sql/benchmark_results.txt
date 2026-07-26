@@ -1,21 +1,21 @@
-Loaded 10830 rows into transactions table.
+Loaded 13414 rows into transactions table.
 
 === user_time_range_scan ===
-WITH index      -> uses Seq Scan: False, time: 0.053 ms
-index DROPPED   -> uses Seq Scan: True, time: 1.242 ms
-speedup: 23.4x
+WITH index      -> uses Seq Scan: False, time: 0.066 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.969 ms
+speedup: 29.8x
 
 === category_aggregation ===
-WITH index      -> uses Seq Scan: False, time: 0.608 ms
-index DROPPED   -> uses Seq Scan: True, time: 1.227 ms
-speedup: 2.0x
+WITH index      -> uses Seq Scan: False, time: 0.696 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.628 ms
+speedup: 2.3x
 
 === recent_activity_scan ===
-WITH index      -> uses Seq Scan: False, time: 0.701 ms
-index DROPPED   -> uses Seq Scan: True, time: 1.126 ms
-speedup: 1.6x
+WITH index      -> uses Seq Scan: False, time: 1.753 ms
+index DROPPED   -> uses Seq Scan: True, time: 1.557 ms
+speedup: 0.9x
 
 === Summary ===
-{'query': 'user_time_range_scan', 'time_with_index_ms': 0.053, 'time_without_index_ms': 1.242}
-{'query': 'category_aggregation', 'time_with_index_ms': 0.608, 'time_without_index_ms': 1.227}
-{'query': 'recent_activity_scan', 'time_with_index_ms': 0.701, 'time_without_index_ms': 1.126}
+{'query': 'user_time_range_scan', 'time_with_index_ms': 0.066, 'time_without_index_ms': 1.969}
+{'query': 'category_aggregation', 'time_with_index_ms': 0.696, 'time_without_index_ms': 1.628}
+{'query': 'recent_activity_scan', 'time_with_index_ms': 1.753, 'time_without_index_ms': 1.557}
