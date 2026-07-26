@@ -22,7 +22,6 @@ Produces:
                                     DVC versioning / pipeline-reproducibility demo)
 """
 import argparse
-import random
 from datetime import datetime, timedelta
 from pathlib import Path
 

@@ -7,7 +7,7 @@ __dummy_idJtxn_anomaly_detection
 c
 D
 user_idA transacting customer."user_idJtxn_anomaly_detection
-žÙ“Ó¨³•	¸Ù“Óˆ­Ù¯1"$74167d0f-6945-4cf6-80c7-06d936830078*æÙ“ÓØº²Õ2ß
+žÙ“Ó¨³•	¸Ù“Óˆ­Ù¯1"$e30d143d-35bc-413f-8fef-09bd663522d1*ð‚—Óè£“<2€
 £
 transaction_featurestxn_anomaly_detectionuser_id"
 rolling_avg_amount_7d"
@@ -20,10 +20,12 @@ D
 is_new_merchant_category"
 hour_of_day"
 day_of_week*
-teamfraud-detection2€šž:¿event_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_source’¸Ù“Ó ÓÐŸ"¸Ù“Ó ÓÐŸ@b
-user_id’latest7
-žÙ“Ó°¿ž	æÙ“ÓàÐŽÕ
-æ¿õÑè›ëßßÙ“Ó 0:ò
+teamfraud-detection2€šž:¿event_timestampZ97/home/claude/txn-feature-pipeline/data/features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢transaction_features_source’ïß“ÓÀŸ˜­"ïß“ÓÀŸ˜­@b
+user_id’latestX
+žÙ“Ó°¿ž	ð‚—ÓÈðï;
+æ¿õÑè›ëßßÙ“Ó
+ßÙ“ÓÚ—Ó
+€—óÐ€¦¶Ò0:ò
 Ó
 anomaly_detection_v1txn_anomaly_detection£
 transaction_features

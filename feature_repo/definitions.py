@@ -20,7 +20,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from feast import Entity, FeatureService, FeatureView, Field, FileSource
-from feast.types import Bool, Float64, Int32, Int64, String
+from feast.types import Bool, Float64, Int32
 from feast.value_type import ValueType
 
 FEATURES_PATH = str(Path(__file__).resolve().parent.parent / "data" / "features.parquet")

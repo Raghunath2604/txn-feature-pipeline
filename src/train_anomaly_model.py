@@ -15,7 +15,6 @@ Usage:
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 from feast import FeatureStore
 from sklearn.ensemble import IsolationForest
@@ -144,8 +143,8 @@ def main():
     model = train(df)
 
     metrics = evaluate(model, df)
-    print(f"\n=== Evaluation vs. ground truth (for sanity-checking only — "
-          f"never used during training) ===")
+    print("\n=== Evaluation vs. ground truth (for sanity-checking only — "
+          "never used during training) ===")
     print(f"ROC-AUC: {metrics['roc_auc']:.3f}  (0.5=random, 1.0=perfect ranking — "
           f"measures the anomaly SCORE's quality independent of any cutoff)")
     print(f"Precision: {metrics['precision']:.3f}  Recall: {metrics['recall']:.3f}  "

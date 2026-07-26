@@ -8,7 +8,6 @@ Usage:
     python sql/load_and_benchmark.py
 """
 import os
-import time
 from pathlib import Path
 
 import pandas as pd
@@ -71,7 +70,7 @@ def _explain_analyze(conn, query: str) -> tuple:
         plan_lines = [row[0] for row in cur.fetchall()]
     plan_text = "\n".join(plan_lines)
     uses_seq_scan = "Seq Scan" in plan_text
-    exec_time_line = next((l for l in plan_lines if l.strip().startswith("Execution Time")), None)
+    exec_time_line = next((line for line in plan_lines if line.strip().startswith("Execution Time")), None)
     exec_ms = float(exec_time_line.split(":")[1].strip().replace(" ms", "")) if exec_time_line else None
     return plan_text, uses_seq_scan, exec_ms
 
