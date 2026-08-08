@@ -53,7 +53,7 @@ def sample_csv(tmp_path):
 def test_first_transaction_has_no_prior_history(spark, sample_csv):
     result = build_features(spark, sample_csv).toPandas()
     first_txn = result[result["transaction_id"] == 1].iloc[0]
-    assert first_txn["has_prior_history"] == False  # noqa: E712
+    assert first_txn["has_prior_history"] == False
     assert first_txn["rolling_avg_amount_7d"] == 0.0
     assert first_txn["rolling_txn_count_7d"] == 0.0
 
@@ -79,7 +79,7 @@ def test_features_are_partitioned_per_user(spark, sample_csv):
     pattern into another's features."""
     result = build_features(spark, sample_csv).toPandas()
     user2_txn = result[result["transaction_id"] == 4].iloc[0]
-    assert user2_txn["has_prior_history"] == False  # noqa: E712
+    assert user2_txn["has_prior_history"] == False
     assert user2_txn["rolling_txn_count_7d"] == 0.0
 
 
@@ -88,9 +88,9 @@ def test_new_merchant_category_detection(spark, sample_csv):
     txn1 = result[result["transaction_id"] == 1].iloc[0]  # grocery, first ever
     txn2 = result[result["transaction_id"] == 2].iloc[0]  # grocery again
     txn3 = result[result["transaction_id"] == 3].iloc[0]  # electronics, first time
-    assert txn1["is_new_merchant_category"] == True  # noqa: E712
-    assert txn2["is_new_merchant_category"] == False  # noqa: E712
-    assert txn3["is_new_merchant_category"] == True  # noqa: E712
+    assert txn1["is_new_merchant_category"] == True
+    assert txn2["is_new_merchant_category"] == False
+    assert txn3["is_new_merchant_category"] == True
 
 
 def test_cold_start_hours_since_last_txn_uses_sentinel_not_zero(spark, sample_csv):

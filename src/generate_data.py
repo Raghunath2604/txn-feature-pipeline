@@ -123,7 +123,13 @@ def main():
     DATA_DIR.mkdir(exist_ok=True)
 
     # v1: "days 0-30" — the initial dataset that gets DVC-tracked.
-    v1_start = datetime(2026, 6, 1)
+    v1_start = datetime(2026, 6, 1)  # noqa: DTZ001 — intentionally naive:
+    # every downstream consumer (PostgreSQL's TIMESTAMP columns, PySpark,
+    # Feast's event_timestamp) consistently uses naive timestamps in this
+    # project. Making just this one point tz-aware would introduce a
+    # naive-vs-aware mismatch — exactly the bug already found and fixed
+    # in tests/test_feast_integration.py, where Feast's tz-aware output
+    # had to be reconciled against this pipeline's naive convention.
     df_v1 = generate(args.n_users, args.days, args.anomaly_rate, args.seed, v1_start)
     df_v1.to_csv(DATA_DIR / "transactions.csv", index=False)
     print(f"v1: {len(df_v1)} transactions across {args.n_users} users "

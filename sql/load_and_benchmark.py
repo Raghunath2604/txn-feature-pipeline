@@ -14,13 +14,13 @@ import pandas as pd
 import psycopg2
 from psycopg2.extras import execute_values
 
-DB_CONFIG = dict(
-    host=os.environ.get("PGHOST", "localhost"),
-    port=os.environ.get("PGPORT", "5432"),
-    dbname=os.environ.get("PGDATABASE", "txn_pipeline"),
-    user=os.environ.get("PGUSER", "mlops"),
-    password=os.environ.get("PGPASSWORD", "mlops_dev_pw"),
-)
+DB_CONFIG = {
+    "host": os.environ.get("PGHOST", "localhost"),
+    "port": os.environ.get("PGPORT", "5432"),
+    "dbname": os.environ.get("PGDATABASE", "txn_pipeline"),
+    "user": os.environ.get("PGUSER", "mlops"),
+    "password": os.environ.get("PGPASSWORD", "mlops_dev_pw"),
+}
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "transactions.csv"
 
@@ -104,7 +104,7 @@ def benchmark(conn):
         print(f"\n=== {name} ===")
 
         # WITH the index (normal state)
-        plan_indexed, seq_indexed, time_indexed = _explain_analyze(conn, query)
+        _plan_indexed, seq_indexed, time_indexed = _explain_analyze(conn, query)
         print(f"WITH index      -> uses Seq Scan: {seq_indexed}, time: {time_indexed} ms")
 
         # Genuinely remove the option by dropping the actual index —
@@ -112,7 +112,7 @@ def benchmark(conn):
         # planner's choice and timing are both real.
         with conn.cursor() as cur:
             cur.execute(f"DROP INDEX {index_name}")
-        plan_dropped, seq_dropped, time_dropped = _explain_analyze(conn, query)
+        _plan_dropped, seq_dropped, time_dropped = _explain_analyze(conn, query)
         print(f"index DROPPED   -> uses Seq Scan: {seq_dropped}, time: {time_dropped} ms")
 
         # Recreate it before the next query needs the table in its

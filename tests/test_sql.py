@@ -11,13 +11,13 @@ import os
 import psycopg2
 import pytest
 
-DB_CONFIG = dict(
-    host=os.environ.get("PGHOST", "localhost"),
-    port=os.environ.get("PGPORT", "5432"),
-    dbname=os.environ.get("PGDATABASE", "txn_pipeline"),
-    user=os.environ.get("PGUSER", "mlops"),
-    password=os.environ.get("PGPASSWORD", "mlops_dev_pw"),
-)
+DB_CONFIG = {
+    "host": os.environ.get("PGHOST", "localhost"),
+    "port": os.environ.get("PGPORT", "5432"),
+    "dbname": os.environ.get("PGDATABASE", "txn_pipeline"),
+    "user": os.environ.get("PGUSER", "mlops"),
+    "password": os.environ.get("PGPASSWORD", "mlops_dev_pw"),
+}
 
 
 def _db_available() -> bool:
@@ -25,7 +25,7 @@ def _db_available() -> bool:
         conn = psycopg2.connect(**DB_CONFIG, connect_timeout=2)
         conn.close()
         return True
-    except Exception:
+    except psycopg2.OperationalError:
         return False
 
 
