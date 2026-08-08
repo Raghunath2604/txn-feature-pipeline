@@ -199,6 +199,28 @@ extracting the wrong column from the `.dvc` YAML file's indented `- md5: ...`
 line. Both fixed; the script now runs clean end-to-end and is what
 actually produced the verified hash-match in the section below.
 
+**7. A packaging bug, found while re-verifying this project in a later
+session — not a code bug, but just as real.** A re-packaged zip
+included a stale `feature_repo/data/registry.db` (left over from an
+earlier run, gitignored so `git status` never flagged it) while
+`data/features.parquet` was excluded — an inconsistent state a real
+fresh clone would never produce. Two Feast tests crashed with a raw
+`FileNotFoundError` instead of skipping cleanly, because the test
+skip-guard only checked for `registry.db`, not the other generated
+files those tests also depend on. Fixed the guard to check all three
+required artifacts and report exactly which are missing. Verified the
+fix three ways: (1) manually removed all three artifacts — all 4 Feast
+tests skip cleanly with a clear reason; (2) restored them — all 13
+pass; (3) extracted the *repackaged* zip fresh, confirmed the same
+clean-skip behavior, then actually ran the README's own documented
+setup commands (feature engineering → `feast apply` → `feast
+materialize`) from that clean state and got all 13 tests passing —
+proof the documented quickstart genuinely works, not just an
+assumption. Also re-verified `dvc push` to a fresh remote and confirmed
+a three-way hash match (the `.dvc` metadata, the remote's
+content-addressed storage path, and the pushed file's actual MD5 all
+agree) rather than trusting DVC's "1 file pushed" message at face value.
+
 ## What's actually verified vs. not
 
 **Verified by actually running it, on a real PostgreSQL server (not
