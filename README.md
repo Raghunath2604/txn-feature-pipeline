@@ -223,6 +223,12 @@ agree) rather than trusting DVC's "1 file pushed" message at face value.
 
 ## What's actually verified vs. not
 
+**Want to close these gaps for real, against actual AWS S3 and Redis
+instead of local substitutes?** See `CLOUD_DEPLOYMENT.md` — a complete
+runbook with exact commands, including a verification step that deletes
+the local DVC cache entirely and forces a pull from S3 to prove the
+reproducibility guarantee holds with no local fallback to lean on.
+
 **Verified by actually running it, on a real PostgreSQL server (not
 SQLite) installed via apt in this dev sandbox:**
 - Full data pipeline: generation → PostgreSQL load → PySpark feature
