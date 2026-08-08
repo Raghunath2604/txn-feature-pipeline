@@ -8,10 +8,16 @@ regression here (e.g. a schema change that isn't applied to both
 stores) is exactly the kind of bug a feature store exists to prevent,
 so it's worth testing directly rather than trusting it by construction.
 
-Requires `feast apply` and `feast materialize-incremental` to have
-been run against feature_repo/ already (see README quickstart) —
-skipped automatically if the registry/online store aren't present, so
-this doesn't fail CI runs that haven't done that setup step.
+Requires the full setup sequence from the README quickstart to have
+been run first: generate data, run feature_engineering.py (produces
+data/features.parquet), then `feast apply` + `feast materialize`
+(produces feature_repo/data/registry.db and online_store.db). Skipped
+automatically if any of these are missing, so this doesn't fail CI runs
+— or a fresh clone — that haven't done that setup yet. Checking for
+registry.db alone isn't sufficient: found this the hard way when a
+packaged zip shipped a stale registry.db without the features.parquet
+it depends on, and two tests failed with a raw FileNotFoundError
+instead of skipping cleanly.
 """
 from pathlib import Path
 
@@ -21,9 +27,22 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FEATURE_REPO = REPO_ROOT / "feature_repo"
 
+_missing = [
+    p for p in [
+        REPO_ROOT / "data" / "features.parquet",
+        FEATURE_REPO / "data" / "registry.db",
+        FEATURE_REPO / "data" / "online_store.db",
+    ] if not p.exists()
+]
+
 pytestmark = pytest.mark.skipif(
-    not (FEATURE_REPO / "data" / "registry.db").exists(),
-    reason="Feast registry not found — run `feast apply` in feature_repo/ first",
+    bool(_missing),
+    reason=(
+        "Feast setup incomplete — missing: "
+        + ", ".join(str(p.relative_to(REPO_ROOT)) for p in _missing)
+        + ". Run the Quickstart steps in README.md (feature_engineering.py, "
+          "then `feast apply` + `feast materialize`) first."
+    ),
 )
 
 
