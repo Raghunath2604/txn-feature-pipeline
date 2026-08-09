@@ -31,7 +31,6 @@ _missing = [
     p for p in [
         REPO_ROOT / "data" / "features.parquet",
         FEATURE_REPO / "data" / "registry.db",
-        FEATURE_REPO / "data" / "online_store.db",
     ] if not p.exists()
 ]
 

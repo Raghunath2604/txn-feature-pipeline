@@ -1,4 +1,6 @@
 [core]
-    remote = localremote
+    remote = s3remote
 ['remote "localremote"']
     url = /tmp/dvc-local-remote
+['remote "s3remote"']
+    url = s3://txn-pipeline-dvc-txn-feature/dvc-store

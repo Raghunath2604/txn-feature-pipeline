@@ -1,0 +1,55 @@
+name: Daily Feature Pipeline
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Run daily at midnight
+  workflow_dispatch:     # Allow manual trigger
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Trigger AWS Glue Job (Feature Engineering)
+        run: |
+          JOB_RUN_ID=$(aws glue start-job-run --job-name txn_feature_engineering --query 'JobRunId' --output text)
+          echo "Started Glue Job: $JOB_RUN_ID"
+          
+          # Wait for job to complete
+          while true; do
+            STATUS=$(aws glue get-job-run --job-name txn_feature_engineering --run-id $JOB_RUN_ID --query 'JobRun.JobRunState' --output text)
+            if [[ "$STATUS" == "SUCCEEDED" ]]; then
+              echo "Glue job completed successfully!"
+              break
+            elif [[ "$STATUS" == "FAILED" || "$STATUS" == "ERROR" || "$STATUS" == "STOPPED" ]]; then
+              echo "Glue job failed with status: $STATUS"
+              exit 1
+            fi
+            echo "Waiting for Glue job... current status: $STATUS"
+            sleep 30
+          done
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install feast[redis,aws]
+
+      - name: Materialize Features to Online Store (Redis)
+        run: |
+          cd feature_repo
+          feast apply
+          feast materialize-incremental $(date -u +%Y-%m-%dT%H:%M:%S)
