@@ -1,106 +1,92 @@
-<div align="center">
-  
-# 🚀 Transaction Anomaly Detection & Feature Store Pipeline
+# Transaction Anomaly Feature Pipeline
 
-[![PySpark](https://img.shields.io/badge/PySpark-E25A1C?style=for-the-badge&logo=apache-spark&logoColor=white)](https://spark.apache.org/)
-[![Feast](https://img.shields.io/badge/Feast-007FFF?style=for-the-badge&logo=feast&logoColor=white)](https://feast.dev/)
-[![DVC](https://img.shields.io/badge/DVC-13AAB?style=for-the-badge&logo=dvc&logoColor=white)](https://dvc.org/)
-[![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
-[![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PySpark](https://img.shields.io/badge/PySpark-4.2-E25A1C?style=flat-square&logo=apachespark&logoColor=white)](https://spark.apache.org/)
+[![Feast](https://img.shields.io/badge/Feast-0.65-007FFF?style=flat-square)](https://feast.dev/)
+[![DVC](https://img.shields.io/badge/DVC-3.67-945DD6?style=flat-square&logo=dvc&logoColor=white)](https://dvc.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-*A production-grade, data-centric MLOps pipeline demonstrating point-in-time correct feature engineering and zero training-serving skew.*
+Data-centric anomaly detection pipeline built around point-in-time PySpark feature engineering, Feast offline/online feature consistency, DVC dataset versioning, and Isolation Forest scoring.
 
-</div>
+![Architecture Diagram](assets/architecture.png)
 
----
+## Overview
 
-## 🏗️ Architecture
+Training-serving skew occurs when offline feature logic diverges from online inference lookups. This repository computes rolling-window transaction aggregates in PySpark, registers the feature definitions once in Feast (`feature_repo/definitions.py`), and reads from the same `FeatureView` during both historical training and online anomaly scoring.
 
-The pipeline spans the entire machine learning lifecycle: from data ingestion and versioning, through distributed feature engineering, to model training and sub-millisecond real-time serving.
+For reproducible local execution without cloud credentials, `feature_repo/feature_store.yaml` defaults to local Parquet (offline store) and SQLite (online store). Production AWS infrastructure (S3, Glue, Redshift, ElastiCache Redis) is defined separately in `infrastructure/main.tf`.
 
-<div align="center">
-  <img src="assets/architecture.png" alt="Architecture Diagram" width="800"/>
-</div>
+## Features
 
-### Core Pipeline Flow:
-1. **Data Ingestion:** Synthetic transaction data is version-controlled via **DVC** against an **S3 Bucket**.
-2. **Feature Engineering:** **PySpark** calculates complex rolling-window metrics across billions of rows, enforcing strict point-in-time correctness to prevent target leakage.
-3. **Feature Store (Feast):**
-   - **Offline Store (Data Warehouse):** Used for querying massive historical feature sets for model training.
-   - **Online Store (Redis):** Features are materialized into a highly-available cache for real-time inference.
-4. **Model Training:** An **Isolation Forest** anomaly detector is trained on historical features and deployed for real-time fraud scoring.
+- **Synthetic Transaction Generator (`src/generate_data.py`):** Produces deterministic credit-card-style purchase streams with injected amount spikes, off-hours activity, and unusual merchant categories.
+- **Point-in-Time Feature Engineering (`src/feature_engineering.py`):** Uses PySpark time-range windows (`rangeBetween(-7 * 86400, -1)` and `-30 * 86400`) excluding the current row (`-1`) to prevent future leakage, plus a `8760.0`-hour cold-start sentinel (`COLD_START_HOURS_SENTINEL`) so new users are not misread as rapid-repeat transactions.
+- **Unified Feature Store (`feature_repo/`):** Uses Feast `get_historical_features` for training and `get_online_features` for low-latency scoring.
+- **Dataset Lineage (`dvc_reproducibility_demo.sh`):** Tracks `data/transactions.csv` with DVC and validates MD5-exact checkout across dataset versions.
+- **Automated Leakage & Parity Tests (`tests/`):** Verifies PySpark feature logic, SQL queries, and Feast offline/online consistency.
 
----
+## Tech Stack
 
-## 🛠️ Technology Stack
-
-| Component | Technology | Purpose |
+| Component | Local Default | Production Target (`infrastructure/main.tf`) |
 | :--- | :--- | :--- |
-| **Data Versioning** | DVC + AWS S3 | Hash-verified dataset lineage and reproducibility |
-| **Compute Engine** | PySpark (AWS Glue) | Distributed calculation of point-in-time metrics |
-| **Feature Store** | Feast | Eliminating training/serving feature skew |
-| **Online Cache** | Redis (ElastiCache) | Sub-millisecond latency for live model scoring |
-| **Data Warehouse** | PostgreSQL / Redshift | Offline historical feature storage |
-| **Orchestration** | GitHub Actions | Automated CI/CD and daily pipeline triggers |
+| **Compute** | PySpark (local) | AWS Glue |
+| **Offline Store** | Local Parquet (`file`) | AWS S3 / Redshift |
+| **Online Store** | SQLite (`data/online_store.db`) | Amazon ElastiCache (Redis) |
+| **Data Versioning** | DVC (local remote) | DVC + AWS S3 |
+| **Model** | Scikit-learn `IsolationForest` | Same |
 
----
+## Setup & Installation
 
-## 🚀 Quickstart (Local Sandbox)
-
-The repository defaults to a local testing mode (using SQLite and local Parquet) so you can run the entire pipeline end-to-end on your laptop without incurring AWS costs.
-
-### 1. Environment Setup
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
+git clone https://github.com/Raghunath2604/txn-feature-pipeline.git
+cd txn-feature-pipeline
 
-# Start your local Redis container (Required for Online Store)
-docker run -d --name feast-redis -p 6379:6379 redis:alpine
+python -m venv .venv
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+pip install -r requirements-dev.txt
 ```
 
-### 2. Generate Data & Run PySpark
-```bash
-# Generate high-frequency synthetic transaction data
-python src/generate_data.py --n-users 2000 --days 90
+## Usage
 
-# Run the distributed PySpark feature engineering pipeline
+### 1. Generate Data & Compute PySpark Features
+
+```bash
+python src/generate_data.py --n-users 2000 --days 90
 python -m src.feature_engineering --input data/transactions.csv --output data/features.parquet
 ```
 
-### 3. Deploy the Feature Store (Feast)
+### 2. Apply & Materialize Feast Feature Store
+
 ```bash
 cd feature_repo
 feast apply
-
-# Materialize fresh features from Parquet into Redis for live serving
 feast materialize 2026-06-01T00:00:00 2026-07-08T00:00:00
+cd ..
 ```
 
-### 4. Train & Evaluate the Model
+### 3. Train & Test Online Scoring
+
 ```bash
-# Train the Isolation Forest and test the live Redis scoring path
 python -m src.train_anomaly_model
 ```
 
----
-
-## ☁️ Production Deployment (AWS)
-
-To deploy the enterprise architecture illustrated in the diagram, navigate to the `infrastructure/` directory.
-
-1. Configure your AWS credentials (`aws configure`).
-2. Run `terraform init` and `terraform apply` to provision the AWS Glue, Redshift, and ElastiCache clusters.
-3. The `.github/workflows/daily_pipeline.yml` Action will automatically handle daily scheduling.
-
----
-
-## 🧪 Testing
-
-The repository contains a robust testing suite specifically designed to catch feature leakage and offline/online consistency bugs.
+### 4. Verify Data Reproducibility & Run Tests
 
 ```bash
+bash dvc_reproducibility_demo.sh
 pytest tests/ -v
-ruff check src/ tests/ feature_repo/
 ```
 
-> **Note:** The test suite automatically connects to your local Redis instance to guarantee that the online serving layer matches the offline Spark calculations exactly.
+## Cloud Provisioning (Optional)
+
+Terraform definitions for S3, Glue, Redshift, and Redis live under `infrastructure/`. Configure AWS credentials locally before running:
+
+```bash
+cd infrastructure
+terraform init
+terraform plan
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
